@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte Transju'Trail 65 et 42</title>
+<meta name="claude:search" content="Carte topographique de deux parcours de trail dans le Jura, un 65 km et un 42 km, tracés sur un fond de carte avec les ravitaillements, les barrières horaires et les bornes kilométriques. Sous la carte, une fiche par parcours avec son profil altimétrique et la liste des points de passage avec leur dénivelé positif et négatif. Ressemble à une carte de course ou à un plan de parcours.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : un plan de course net, lisible sur le téléphone la veille du départ
+   IDEA la carte de parcours affichée au retrait des dossards, deux tracés sur la topo
+   PICTURE la carte topo pleine largeur, 65 en bleu glacier, 42 en rose balise, ravitos et barrières dessus
+   COLOUR blanc neige, encre ardoise, bleu glacier (65), rose balise (42), rouge pour les barrières
+   TYPE Barlow Condensed pour les chiffres et les noms, Barlow pour le texte
+   LAYOUT titre et chiffres clés, carte, puis une fiche par parcours en deux colonnes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#141a22,#e8edf3);--mute:light-dark(#5b6675,#9aa7b6);--line:light-dark(#dfe5ec,#263040);--ice:#1f5fa8;--icel:light-dark(#1f5fa8,#5fa0ea);--icef:light-dark(#dbe8f7,#16304f);--c42:#c0297f;--c42l:light-dark(#b02f7c,#ec7cc0);--c42f:light-dark(#f8e1ee,#3a1730);--red:light-dark(#d7262e,#ff5a5f);--panel:light-dark(#f3f6fa,#141b25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:28px;line-height:1.1;margin:0}
+.sub{color:var(--mute);margin:6px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.tog{display:flex;flex-wrap:wrap;gap:8px}
+.tog button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid currentColor;background:transparent;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tog button[data-r="t65"]{color:var(--icel)}.tog button[data-r="t42"]{color:var(--c42l)}.tog button[data-r="fit"]{color:var(--mute)}
+.tog button[aria-pressed=true][data-r="t65"]{background:var(--ice);color:#fff;border-color:var(--ice)}
+.tog button[aria-pressed=true][data-r="t42"]{background:var(--c42);color:#fff;border-color:var(--c42)}
+.tog button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#map{height:clamp(460px,76vh,880px);margin-top:16px;border-radius:6px;border:1px solid var(--line);background:#eef0ea}
+.leaflet-container{font:14px Barlow,sans-serif}
+.lab{background:rgba(255,255,255,.92);border:0;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25);color:#141a22;font:600 14px/1.15 "Barlow Condensed",sans-serif;padding:3px 6px}
+.lab::before{display:none}
+.lab small{display:block;font:500 12px Barlow,sans-serif;color:#5b6675}
+.lab b.bh{color:#d7262e}
+.km{font:700 11px/18px "Barlow Condensed",sans-serif;color:#fff;text-align:center;border-radius:9px;border:1.5px solid #fff}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:32px}
+.card h2 span{font:500 16px Barlow,sans-serif;color:var(--mute);margin-left:8px}
+.card .bar{height:6px;border-radius:3px;margin:8px 0 12px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 24px;margin-bottom:8px}
+.stats b{font:700 26px/1 "Barlow Condensed",sans-serif;display:block}.stats span{font-size:13px;color:var(--mute)}
+.fig{position:relative;height:170px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Barlow Condensed",sans-serif}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
+th{font:600 13px Barlow,sans-serif;color:var(--mute);text-align:right;padding:6px;border-bottom:2px solid var(--ink)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+td:first-child{font-weight:600}td.b{color:var(--red);font-weight:600}td.ty{color:var(--mute);font-size:14px;text-align:left;white-space:normal}
+tr.sh td:first-child::after{content:" · commun";font-weight:400;color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:5px 3px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Transju'Trail 2027 : le 65 et le 42</h1>
+    <p class="sub">Deux parcours, même arrivée aux Rousses. Le 65 le samedi 5 juin à 7h00, le 42 le dimanche 6 juin à 7h00, depuis Les Marais.</p>
+   </div>
+   <div class="tog" role="group" aria-label="Parcours affichés">
+    <button data-r="t65" aria-pressed="true">65 km</button>
+    <button data-r="t42" aria-pressed="true">42 km</button>
+    <button data-r="fit">Recentrer</button>
+   </div>
+  </div>
+  <div id="map" role="img" aria-label="Carte topographique des parcours du 65 km et du 42 km"></div>
+  <p class="hint">Les pastilles numérotées sont les bornes kilométriques, tous les 5 km. Le 42 rejoint le 65 vers son km 47 et le suit jusqu'aux abords de Prémanon : sur ce tronçon, les deux tracés se superposent.</p>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap cols">
+  <div class="card" id="c65"></div>
+  <div class="card" id="c42"></div>
+ </div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">
+ <p>Tracés : Trace de Trail, parcours officiels 2027 « Transju'trail 65 » et « Transju'trail 42 », avec les barrières horaires publiées. La trace officielle du 65 s'arrête à Prémanon : son dernier tronçon est repris de la trace du 25 km (Les Rousses → Prémanon, parcourue à l'envers). Fond de carte : © contributeurs OpenStreetMap, SRTM · style OpenTopoMap (CC-BY-SA).</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const C={
+ t65:{name:"65 km",day:"samedi 5 juin, départ 7h00",col:"#1f5fa8",css:"--ice",dist:"66,5",dp:"2 783",
+  pts:[["Départ Les Rousses",0,1110,"","",0,0],["Bois-d'Amont",14.5,1056,"10:00","ravito complet",669,724],["Chapelle-des-Bois",26.5,1084,"12:30","ravito complet",1097,1123],["Les Marais",39.9,926,"15:00","base vie, sac d'allègement",1377,1559],["Les Rivières",54.5,794,"18:45","boisson seulement",2050,2366],["Prémanon",61.4,1114,"20:45","ravito complet",2521,2518],["Arrivée Les Rousses",66.5,1110,"","",2783,2783]],
+  shared:[46.8,61.0]},
+ t42:{name:"42 km",day:"dimanche 6 juin, départ 7h00",col:"#c0297f",css:"--c42",dist:"42,3",dp:"2 150",
+  pts:[["Départ Les Marais",0,923,"","",0,0],["Les Rivières",14.8,794,"10:30","boisson seulement",676,805],["Prémanon",21.8,1115,"12:00","ravito complet",1146,956],["Les Dappes",28.6,1233,"13:30","ravito complet",1534,1223],["La Dôle",31.1,1668,"","sommet, 1 668 m",1968,1223],["Les Tuffes",36.0,1165,"15:45","ravito complet",2001,1759],["Arrivée Les Rousses",42.3,1110,"","",2150,1963]],
+  shared:[6.9,21.3]}
+};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const h=s=>s?s.replace(":","h"):"";
+const B=[[46.407564,5.866699],[46.619261,6.284180]];
+const map=L.map("map",{zoomSnap:.25,maxBounds:B,maxBoundsViscosity:1,minZoom:11,maxZoom:16,attributionControl:true});
+L.imageOverlay("fond.jpg",B).addTo(map);
+map.attributionControl.setPrefix(false).addAttribution("© OpenStreetMap, SRTM · OpenTopoMap");
+map.fitBounds(B);
+const G={t65:L.layerGroup(),t42:L.layerGroup()};
+const at=(t,k)=>t.reduce((b,p)=>Math.abs(p[2]-k)<Math.abs(b[2]-k)?p:b);
+fetch("traces.json").then(r=>r.json()).then(D=>{
+ ["t65","t42"].forEach(id=>{
+  const c=C[id],t=D[id],g=G[id];
+  L.polyline(t.map(p=>[p[0],p[1]]),{color:"#fff",weight:id==="t65"?9:7,opacity:.9}).addTo(g);
+  L.polyline(t.map(p=>[p[0],p[1]]),{color:c.col,weight:id==="t65"?5.5:3.5,dashArray:id==="t42"?"8 6":null}).addTo(g);
+  const last=t[t.length-1][2];
+  for(let k=5;k<last-1;k+=5){const p=at(t,k);L.marker([p[0],p[1]],{icon:L.divIcon({className:"",html:`<div class="km" style="background:${c.col}">${k}</div>`,iconSize:[22,18],iconAnchor:[11,9]}),keyboard:false,interactive:false}).addTo(g)}
+  c.pts.forEach((q,i)=>{if(i===c.pts.length-1||(id==="t42"&&i===0))return;const p=at(t,q[1]);const finish=i===c.pts.length-1||i===0&&id==="t65";
+   const m=L.circleMarker([p[0],p[1]],{radius:finish?8:6,color:"#141a22",weight:2,fillColor:"#fff",fillOpacity:1}).addTo(g);
+   const label=`${esc(q[0])}${id==="t65"&&i===0?" · arrivée":""}${id==="t65"&&q[0]==="Les Marais"?" · départ du 42":""}<small>${c.name} · km ${q[1].toFixed(1).replace(".",",")}${q[3]?` · <b class="bh">${h(q[3])}</b>`:""}</small>`;
+   const dir=innerWidth<600?"auto":({"Bois-d'Amont":"left","Prémanon":"left","Les Rivières":"left"}[q[0]]||"right");
+   m.bindTooltip(label,{permanent:!(id==="t42"&&(q[0]==="Les Rivières"||q[0]==="Prémanon")),direction:dir,offset:[dir==="left"?-8:dir==="right"?8:0,0],className:"lab"});
+  });
+  g.addTo(map);
+  card(id,t);
+ });
+ document.querySelector('[data-r="fit"]').click();
+ window.addEventListener("resize",()=>{["t65","t42"].forEach(id=>prof(id,D[id]))});
+});
+function card(id,t){
+ const c=C[id],el=document.getElementById("c"+id.slice(1));
+ el.innerHTML=`<h2 style="color:var(${c.css}l)">${c.name}<span>${c.day}</span></h2><div class="bar" style="background:${c.col}"></div>
+ <div class="stats"><div><b>${c.dist} km</b><span>distance</span></div><div><b>+${c.dp} m</b><span>dénivelé positif</span></div><div><b>${id==="t65"?"Les Rousses":"Les Marais"}</b><span>départ</span></div></div>
+ <div class="fig"><svg id="p${id}" role="img" aria-label="Profil altimétrique du ${c.name}"></svg></div>
+ <div class="scroll"><table><thead><tr><th>Point</th><th>km</th><th>Alt.</th><th>D+ / D− tronçon</th><th>D+ / D− cumulés</th><th>Barrière</th><th>Sur place</th></tr></thead><tbody>${c.pts.map((q,i)=>{const p=c.pts[i-1];const n=v=>v.toLocaleString("fr-FR");return `<tr class="${q[1]>=c.shared[0]&&q[1]<=c.shared[1]?"sh":""}"><td>${esc(q[0])}</td><td>${q[1].toFixed(1).replace(".",",")}</td><td>${n(q[2])} m</td><td>${p?`+${n(q[5]-p[5])} / −${n(q[6]-p[6])}`:""}</td><td>${p?`+${n(q[5])} / −${n(q[6])}`:""}</td><td class="b">${h(q[3])}</td><td class="ty">${esc(q[4])}</td></tr>`}).join("")}</tbody></table></div>`;
+ prof(id,t);
+}
+function prof(id,t){
+ const s=document.getElementById("p"+id);if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const c=C[id],kmax=66.5,a0=650,a1=1700,l=36,r=8,tp=8,bt=22;
+ const x=k=>l+(W-l-r)*k/kmax,y=a=>tp+(H-tp-bt)*(1-(a-a0)/(a1-a0));
+ let g="";
+ for(let a=800;a<=1600;a+=400)g+=`<line x1="${l}" x2="${W-r}" y1="${y(a)}" y2="${y(a)}" stroke="var(--line)"/><text x="${l-5}" y="${y(a)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${a}</text>`;
+ for(let k=0;k<=60;k+=W<420?20:10)g+=`<text x="${x(k)}" y="${H-5}" text-anchor="middle" font-size="12" fill="var(--mute)">${k} km</text>`;
+ const sh=t.filter(p=>p[2]>=c.shared[0]&&p[2]<=c.shared[1]);
+ if(sh.length)g+=`<rect x="${x(c.shared[0])}" y="${tp}" width="${x(c.shared[1])-x(c.shared[0])}" height="${H-tp-bt}" fill="var(--panel)"/><text x="${(x(c.shared[0])+x(c.shared[1]))/2}" y="${tp+13}" text-anchor="middle" font-size="12" fill="var(--mute)">tronc commun</text>`;
+ const pts=t.map(p=>`${x(p[2]).toFixed(1)},${y(p[3]).toFixed(1)}`).join(" ");
+ g+=`<polygon points="${x(0)},${y(a0)} ${pts} ${x(t[t.length-1][2])},${y(a0)}" fill="var(${c.css}f)"/><polyline points="${pts}" fill="none" stroke="var(${c.css}l)" stroke-width="2" stroke-linejoin="round"/>`;
+ c.pts.forEach(q=>{g+=`<circle cx="${x(q[1])}" cy="${y(at(t,q[1])[3])}" r="3.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>`});
+ s.innerHTML=g;
+}
+document.querySelectorAll(".tog button").forEach(b=>b.addEventListener("click",()=>{
+ const r=b.dataset.r;
+ if(r==="fit"){const ls=Object.values(G).filter(g=>map.hasLayer(g));const bb=L.latLngBounds([]);ls.forEach(g=>g.eachLayer(x=>x.getBounds&&bb.extend(x.getBounds())));map.fitBounds(bb.isValid()?bb:B,{padding:[20,20]});return}
+ const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);on?G[r].addTo(map):map.removeLayer(G[r]);
+}));
+}
+</script>
+</body>
+</html>

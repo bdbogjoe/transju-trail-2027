@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche de passage Transju'Trail 65</title>
+<meta name="claude:search" content="Fiche de passage pour un trail de moyenne montagne de 66 km et 2 800 m de dénivelé : profil altimétrique avec la vitesse verticale de chaque montée, profil altimétrique avec heures cibles et barrières horaires, tableau des points de passage avec trois rythmes, durée de chaque tronçon, conseils de ravitaillement et bande compacte à imprimer. Ressemble à une carte de course ou à un pace band de trail.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : un outil de course, net et lisible en un coup d'œil
+   IDEA la carte de passage qu'on scotche sur le bâton, tirée de la trace officielle
+   PICTURE le profil 66 km pleine largeur, chaque point avec son heure cible et sa barrière
+   COLOUR blanc neige, encre ardoise, bleu glacier pour le profil, rouge balise pour les barrières
+   TYPE Barlow Condensed (chiffres de dossard) + Barlow
+   LAYOUT titre et 4 chiffres clés en haut, profil pleine largeur, tableau, règles en deux colonnes, bande à imprimer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#141a22,#e8edf3);--mute:light-dark(#5b6675,#9aa7b6);--line:light-dark(#dfe5ec,#263040);--ice:light-dark(#1f5fa8,#5fa0ea);--icef:light-dark(#dbe8f7,#16304f);--red:light-dark(#d7262e,#ff5a5f);--amber:light-dark(#c26a00,#ffb347);--c42:light-dark(#b02f7c,#ec7cc0);--night:light-dark(#1b2a4a,#6f8fd0);--panel:light-dark(#f3f6fa,#141b25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;margin:0 0 12px}
+.sub{color:var(--mute);margin:6px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:24px;align-items:end}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.key{border-top:4px solid var(--ice);padding-top:6px}
+.key.r{border-color:var(--red)}
+.key b{display:block;font:700 clamp(30px,4vw,40px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.key span{font-size:14px;color:var(--mute)}
+.fig{position:relative;height:clamp(300px,36vw,420px);margin-top:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Barlow Condensed",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:6px;background:var(--ice)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font:600 14px/1.2 Barlow,sans-serif;color:var(--mute);text-align:right;padding:8px 8px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td:first-child{white-space:normal;font-weight:600}
+td.t{font:700 20px/1 "Barlow Condensed",sans-serif;color:var(--ice)}
+td.b{color:var(--red);font-weight:600}
+td.as{text-align:left;font-size:14px;color:var(--mute);white-space:normal}
+tr.rav td:first-child::after{content:" · ravito";font-weight:400;color:var(--mute);font-size:13px}
+tr.key2{background:var(--panel)}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.card ul{margin:0;padding-left:1.1em}
+.card li{margin:6px 0}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline}
+.rule .num{font-size:22px;font-weight:700;white-space:nowrap}
+.go{color:var(--ice)}.stop{color:var(--red)}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+.pb{border:2px solid var(--ink);border-radius:4px;padding:8px 10px}
+.pb table{font-size:14px}.pb td,.pb th{padding:4px 5px}
+.pb td.t{font-size:17px}
+.srow{display:grid;grid-template-columns:6.5em minmax(0,1.3fr) minmax(0,1fr);gap:4px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.when{font:700 20px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.when small,.where small{display:block;font:400 13px Barlow,sans-serif;color:var(--mute)}
+.bar{display:flex;align-items:center;gap:8px}
+.bar i{display:block;height:14px;background:var(--amber);border-radius:2px}
+.bar b{font:700 18px "Barlow Condensed",sans-serif;white-space:nowrap}
+.tot{display:flex;flex-wrap:wrap;gap:10px 32px;margin-top:14px}
+.tot div b{display:block;font:700 32px/1 "Barlow Condensed",sans-serif}
+.tot div span{font-size:14px;color:var(--mute)}
+@media(max-width:600px){.srow{grid-template-columns:5em minmax(0,1fr)}.bar{grid-column:2}}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}td.t{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l);color:var(--mute);font:500 13px Barlow,sans-serif}.stack td:first-child::before{content:none}.stack td:first-child{font-size:16px}.stack td:empty{display:none}}
+@media print{body{font-size:12px}.band{padding:10px 12px}.fig{height:260px}.noprint{display:none}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>Transju'Trail 65 : arrivée vers 18h50, avec 3h de marge à Prémanon</h1>
+   <p class="sub">66,5 km (trace officielle 2027), +2 780 / −2 780 m · samedi 5 juin 2027, départ 7h00 des Rousses · barrières publiées sur Trace de Trail</p>
+  </div>
+  <div class="keys">
+   <div class="key"><b>9h15</b><span>Bois-d'Amont (barrière 10h00)</span></div>
+   <div class="key"><b>13h11</b><span>Les Marais, base vie</span></div>
+   <div class="key"><b>17h42</b><span>Prémanon (barrière 20h45)</span></div>
+   <div class="key"><b>18h51</b><span>Arrivée, ~11h50 de course</span></div>
+  </div>
+ </div>
+ <div class="wrap">
+  <div class="fig" id="fig"><svg id="prof" role="img" aria-label="Profil altimétrique du Transju'Trail 65 avec les heures cibles à chaque point"></svg></div>
+  <div class="legend"><span><i></i>heure cible</span><span><i style="background:var(--red)"></i>barrière horaire</span><span><i style="background:var(--amber)"></i>descente à gérer pour la bandelette</span></div>
+ </div>
+</header>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Points de passage</h2>
+  <div class="scroll">
+   <table class="stack" id="tab">
+    <thead><tr><th>Point</th><th>km</th><th>Alt.</th><th>D+ / D− cumulés</th><th>Cible</th><th>Temps de course</th><th>Arrêt prévu</th><th>Si ça va bien</th><th>Limite perso</th><th>Barrière</th><th>Ravito</th></tr></thead>
+    <tbody></tbody>
+   </table>
+  </div>
+  <p class="note">Cible = votre courbe du Vulcain 2026 ralentie de 10 % (reprise, descentes prudentes). Si ça va bien = rythme du Vulcain 2026. Limite perso = heure au-delà de laquelle, en allant 30 % moins vite que le Vulcain, une des barrières suivantes ne se passe plus avec 30 min de marge. Les arrêts prévus (33 min, de quoi remplir deux flasques sans courir) sont compris dans les heures ; les heures du tableau sont des heures d'arrivée au point.</p>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Les montées, en mètres par heure</h2>
+  <div class="scroll"><table class="stack" id="cl"><thead><tr><th>Montée</th><th>km</th><th>D+</th><th>Pente</th><th>Durée cible</th><th>Cible</th><th>Si ça va bien</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Vitesse verticale moyenne sur chaque montée de plus de 100 m, au rythme cible et au rythme du Vulcain 2026. Sous ~8 % de pente, ça se court : le m/h dit peu de chose, c'est l'allure qui compte. Repère : à la Montagn'Hard 2023, vous montiez le Mont Joly (18 %) à 670 m/h et le reste entre 400 et 600 m/h. Les deux montées raides du 65 (km 46-48 et 52-53, 16 %) sont prévues à ~480 m/h : il y a de la réserve.</p>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Durée des tronçons, à l'heure cible</h2>
+  <div id="segs"></div>
+  <div class="tot">
+   <div><b style="color:var(--ice)">45 min</b><span>de marge à Bois-d'Amont : la barrière la plus serrée</span></div>
+   <div><b>1h20 → 3h05</b><span>de marge ensuite, de Chapelle-des-Bois à Prémanon</span></div>
+   <div><b style="color:var(--amber)">4h30</b><span>entre Les Marais et Prémanon sans ravito solide</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap cols">
+  <div class="card">
+   <h2>Repères de décision</h2>
+   <div class="rule">
+    <span class="num go">avant 9h30</span><span>À Bois-d'Amont : tout va bien, ne pas chercher à gagner du temps dans la descente du km 6-15.</span>
+    <span class="num">9h30 – 10h00</span><span>Passage rapide (flasques et on repart), et monter plus franchement vers le point haut du km 23.</span>
+    <span class="num go">avant 14h30</span><span>Aux Marais : les barrières de l'après-midi ne posent plus de question. Prendre ses 12 min, se changer si besoin.</span>
+    <span class="num stop">après 14h30</span><span>Aux Marais : arrêt de 5 min au plus, et repartir en marchant vite.</span>
+   </div>
+   <p class="note">La seule vraie question de la journée, c'est la bandelette, pas l'horaire : une gêne qui revient tôt (avant les Marais) vaut plus qu'une barrière.</p>
+  </div>
+  <div class="card">
+   <h2>Sur le parcours</h2>
+   <ul>
+    <li><b>Départ</b> : la première montée (+500 m jusqu'au km 6) se fait à froid. Partir au rythme d'une sortie longue, pas plus vite : au Vulcain, vous étiez à 11 km-effort/h au départ.</li>
+    <li><b>Descentes à garder pour la bandelette</b> : km 6 → 15 vers Bois-d'Amont (−500 m, la plus longue), km 23 → 26 vers Chapelle-des-Bois (−260 m), km 42 → 46 (−380 m). Pas de Dôle sur le 65 : la grosse descente du 82 n'est pas sur votre parcours.</li>
+    <li><b>Manger dès la 1re heure</b>, puis toutes les 30-40 min. C'est ce qui a manqué à la Montagn'Hard 2023.</li>
+    <li><b>Les Rivières n'a que de la boisson.</b> Repartir des Marais avec de quoi manger pour 21,5 km et ~4h30, et 1,5 L d'eau : il fait souvent chaud au fond de la vallée début juin.</li>
+    <li><b>Rivières → Prémanon</b> : +470 m en 7 km. Après Prémanon, ce n'est pas fini : on redescend à ~870 m (−250 m) puis on remonte 255 m jusqu'aux Rousses, la dernière montée, vers 18h10.</li>
+    <li><b>Base vie des Marais</b> (km 39,9) : sac d'allègement. Y mettre chaussettes, t-shirt sec et la nourriture de l'après-midi.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Bande à imprimer</h2>
+  <div class="strip">
+   <div class="pb"><table id="pb"><thead><tr><th>Point</th><th>km</th><th>Cible</th><th>Limite</th><th>Barr.</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <footer><p>Trace : Trace de Trail, parcours « Transju'trail 65 » (66,5 km, 2 783 m D+), barrières horaires 2027 de la même page. Modèle : temps calculé en km-effort (100 m de D+ = 1 km), sur la courbe de vitesse de votre Vulcain 2026 (77,9 km, 2 785 m D+, 11h56), qui passe de 11 à 7,7 km-effort/h au fil de la course. Les points hauts (km 6,3 et 22,8) ne sont pas des points de pointage. La trace officielle du 65 s'arrête à Prémanon (ligne droite jusqu'à l'arrivée) : le dernier tronçon est repris de la trace du 25 km (Les Rousses → Prémanon, à l'envers), qui donne bien les +262 / −265 m annoncés.</p></footer>
+ </div>
+</section>
+
+<script>
+{
+const P=[[0,1110],[0.5,1122],[1.0,1108],[1.5,1091],[2.0,1065],[2.5,1072],[3.0,1087],[3.5,1101],[4.0,1190],[4.5,1263],[5.0,1360],[5.5,1485],[6.0,1533],[6.5,1535],[7.0,1524],[7.5,1466],[8.0,1372],[8.5,1370],[9.0,1279],[9.5,1182],[10.0,1222],[10.5,1231],[11.0,1244],[11.5,1251],[12.0,1260],[12.5,1262],[13.0,1220],[13.5,1129],[14.0,1076],[14.5,1056],[15.0,1086],[15.5,1137],[16.0,1200],[16.5,1233],[17.0,1213],[17.5,1167],[18.0,1187],[18.5,1181],[19.0,1219],[19.5,1235],[20.0,1241],[20.5,1252],[21.0,1265],[21.5,1279],[22.0,1305],[22.5,1325],[23.0,1326],[23.5,1334],[24.0,1330],[24.5,1319],[25.0,1211],[25.5,1112],[26.0,1081],[26.5,1083],[27.0,1081],[27.5,1126],[28.0,1153],[28.5,1173],[29.0,1147],[29.5,1137],[30.0,1128],[30.5,1113],[31.0,1101],[31.5,1096],[32.0,1116],[32.5,1119],[33.0,1137],[33.5,1079],[34.0,1035],[34.5,1044],[35.0,1076],[35.5,1102],[36.0,1124],[36.5,1099],[37.0,1060],[37.5,1036],[38.0,1010],[38.5,994],[39.0,988],[39.5,945],[40.0,926],[40.5,936],[41.0,967],[41.5,1046],[42.0,1059],[42.5,1045],[43.0,1011],[43.5,977],[44.0,932],[44.5,849],[45.0,814],[45.5,790],[46.0,702],[46.5,707],[47.0,772],[47.5,871],[48.0,937],[48.5,989],[49.0,970],[49.5,971],[50.0,941],[50.5,916],[51.0,906],[51.5,905],[52.0,927],[52.5,1031],[53.0,1021],[53.5,938],[54.0,883],[54.5,797],[55.0,831],[55.5,882],[56.0,911],[56.5,951],[57.0,918],[57.5,844],[58.0,840],[58.5,864],[59.0,985],[59.5,1025],[60.0,1057],[60.5,1080],[61.0,1117],[61.5,1115],[62.0,1104],[62.5,1074],[63.0,1010],[63.5,923],[64.0,918],[64.5,1020],[65.0,1065],[65.5,1107],[66.0,1115],[66.49,1110],[66.49,1110]];
+// nom, km, alt, D+, D-, cible, temps course, arrêt, si ça va bien, limite, barrière, ravito, étiquette, ravito? (1/0)
+const R=[
+ ["Départ Les Rousses",0,1110,"0","0","07:00","0h00","","07:00","","","","Départ",0],
+ ["Point haut (1 554 m)",6.3,1554,"514","70","08:12","1h12","","08:05","08:15","","","1 554 m",0],
+ ["Bois-d'Amont",14.5,1056,"669","724","09:15","2h15","5 min","09:03","09:30","10:00","complet","Bois-d'Amont",1],
+ ["Point haut (1 346 m)",22.8,1347,"1 068","832","10:42","3h42","","10:22","11:28","","","1 346 m",0],
+ ["Chapelle-des-Bois",26.5,1084,"1 097","1 123","11:10","4h10","6 min","10:47","12:00","12:30","complet","Chapelle",1],
+ ["Les Marais",39.9,926,"1 377","1 559","13:11","6h11","12 min","12:38","14:30","15:00","base vie","Les Marais",1],
+ ["Les Rivières",54.5,794,"2 050","2 366","16:04","9h04","5 min","15:16","18:15","18:45","liquide","Rivières",1],
+ ["Prémanon",61.4,1114,"2 521","2 518","17:42","10h42","5 min","16:46","20:15","20:45","complet","Prémanon",1],
+ ["Arrivée Les Rousses",66.5,1110,"2 783","2 783","18:51","11h51","","17:50","","","","Arrivée",0]
+];
+const DESC=[[6.3,14.5],[22.8,26.5],[41.8,46.3]];
+// km début, km fin, alt bas, alt haut, D+, pente %, durée cible (min), m/h cible, m/h si ça va bien
+const CL=[[0, 6.2, 1110, 1554, 514, 8, 72, 431, 474], [14.8, 16.8, 1056, 1236, 186, 9, 26, 437, 480], [17.5, 22.8, 1167, 1346, 213, 4, 50, 257, 282], [26.8, 28.8, 1078, 1184, 107, 5, 21, 301, 331], [34.2, 36.0, 1022, 1124, 105, 6, 20, 314, 346], [40.0, 41.8, 926, 1077, 154, 9, 24, 383, 421], [46.2, 48.2, 693, 999, 311, 16, 39, 483, 532], [51.8, 52.8, 884, 1039, 157, 16, 20, 472, 519], [54.5, 56.8, 797, 961, 168, 7, 31, 324, 357], [57.8, 61.0, 827, 1117, 294, 9, 50, 352, 388], [63.8, 66.0, 872, 1115, 255, 11, 40, 382, 420]];
+const h=s=>s?s.replace(":","h"):"";
+const mn=s=>{const[a,b]=s.split(":").map(Number);return a*60+b};
+const L=[...document.querySelectorAll("#tab thead th")].map(th=>th.textContent);
+const cell=(i,v,c)=>v===""?`<td></td>`:`<td data-l="${L[i]}"${c?` class="${c}"`:""}>${v}</td>`;
+document.querySelector("#tab tbody").innerHTML=R.map(r=>`<tr class="${r[13]?"rav":""} ${r[0]==="Bois-d'Amont"||r[0]==="Prémanon"?"key2":""}">${cell(0,r[0])}${cell(1,r[1].toFixed(1))}${cell(2,r[2].toLocaleString("fr-FR")+" m")}${cell(3,`+${r[3]} / −${r[4]}`)}${cell(4,h(r[5]),"t")}${cell(5,r[6])}${cell(6,r[7])}${cell(7,h(r[8]))}${cell(8,h(r[9]))}${cell(9,h(r[10]),"b")}${cell(10,r[11],"as")}</tr>`).join("");
+document.querySelector("#cl tbody").innerHTML=CL.map(c=>{const near=R.filter(r=>r[1]<=c[0]+0.3).pop();const nm=c[1]>61&&c[0]>62?"Gorges → Les Rousses":`après ${near[12]}`;const L2=[...document.querySelectorAll("#cl thead th")].map(t=>t.textContent);const td=(i,v,cl)=>`<td data-l="${L2[i]}"${cl?` class="${cl}"`:""}>${v}</td>`;return `<tr>${td(0,nm)}${td(1,c[0].toFixed(1)+" → "+c[1].toFixed(1))}${td(2,"+"+c[4]+" m")}${td(3,c[5]+" %")}${td(4,c[6]+" min")}${td(5,c[7]+" m/h","t")}${td(6,c[8]+" m/h")}</tr>`}).join("");
+const seg=R.slice(1).map((r,i)=>{const p=R[i];const d=mn(r[5])-mn(p[5]);return{n:`${p[12]} → ${r[12]}`,km:(r[1]-p[1]).toFixed(1),up:Math.max(0,parseInt(r[3].replace(/\s/g,""))-parseInt(p[3].replace(/\s/g,""))),dn:Math.max(0,parseInt(r[4].replace(/\s/g,""))-parseInt(p[4].replace(/\s/g,""))),d}});
+const mx=Math.max(...seg.map(s=>s.d));
+document.getElementById("segs").innerHTML=seg.map(s=>`<div class="srow"><span class="when">${Math.floor(s.d/60)}h${String(s.d%60).padStart(2,"0")}<small>${s.km} km</small></span><span class="where">${s.n} <small>+${s.up} / −${s.dn} m</small></span><span class="bar"><i style="width:${(s.d/mx*82).toFixed(1)}%;background:var(--ice)"></i></span></div>`).join("");
+document.querySelector("#pb tbody").innerHTML=R.map(r=>`<tr><td>${r[12]}</td><td>${r[1].toFixed(1)}</td><td class="t">${h(r[5])}</td><td>${h(r[9])}</td><td class="b">${h(r[10])}</td></tr>`).join("");
+const s=document.getElementById("prof");
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const small=W<560,tiers=small?3:2,gap=small?18:40,top=(small?14:30)+tiers*gap,bot=26,l=small?34:44,rgt=small?10:18;
+ const a0=650,a1=1650,kmax=66.5;
+ const x=k=>l+(W-l-rgt)*k/kmax,y=a=>top+(H-top-bot)*(1-(a-a0)/(a1-a0));
+ const alt=k=>P.reduce((b,p)=>Math.abs(p[0]-k)<Math.abs(b[0]-k)?p:b)[1];
+ let g="";
+ for(let a=800;a<=1600;a+=200){g+=`<line x1="${l}" x2="${W-rgt}" y1="${y(a)}" y2="${y(a)}" stroke="var(--line)"/><text x="${l-6}" y="${y(a)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${a}</text>`}
+ const step=small?20:10;
+ for(let k=0;k<=60;k+=step){g+=`<text x="${x(k)}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--mute)">${k} km</text>`}
+ const pts=P.map(p=>`${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ");
+ g+=`<polygon points="${x(0)},${y(a0)} ${pts} ${x(kmax)},${y(a0)}" fill="var(--icef)"/>`;
+ g+=`<polyline points="${pts}" fill="none" stroke="var(--ice)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ DESC.forEach(([k0,k1])=>{const dp=P.filter(p=>p[0]>=k0&&p[0]<=k1).map(p=>`${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ");g+=`<polyline points="${dp}" fill="none" stroke="var(--amber)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`});
+ CL.filter(c=>c[4]>=(small?300:150)).forEach(c=>{const X=x((c[0]+c[1])/2),Y=y(Math.max(...P.filter(p=>p[0]>=c[0]&&p[0]<=(c[0]+c[1])/2+1).map(p=>p[1])));g+=`<text x="${X}" y="${Y-10}" text-anchor="middle" font-size="${small?12:13}" font-weight="700" fill="var(--ink)">${c[7]} m/h</text>`});
+ const lab=R.filter(r=>small?(r[13]||r[1]===0||r[1]===66.5):true);
+ lab.forEach((r,i)=>{
+  const X=x(r[1]),Y=y(r[2]),tier=small?i%3:i%tiers,ty=top-10-tier*gap;
+  const anchor=r[1]<2?"start":r[1]>(small?58:64)?"end":"middle";
+  g+=`<line x1="${X}" x2="${X}" y1="${ty+6}" y2="${Y}" stroke="var(--ink)" stroke-opacity=".35" stroke-dasharray="2 3"/>`;
+  g+=`<circle cx="${X}" cy="${Y}" r="${r[13]?5:3.5}" fill="${r[13]?"var(--bg)":"var(--ink)"}" stroke="var(--ink)" stroke-width="2"/>`;
+  const name=small?r[12].replace("Bois-d'Amont","B.-d'Amont"):r[12];
+  if(!small)g+=`<text x="${X}" y="${ty-14}" text-anchor="${anchor}" font-size="15" font-weight="600" fill="var(--ink)">${name}</text>`;
+  g+=`<text x="${X}" y="${ty}" text-anchor="${anchor}" font-size="${small?14:16}" font-weight="700" fill="var(--ice)">${small?name+" "+h(r[5]):h(r[5])}${r[10]&&!small?` <tspan fill="var(--red)" font-weight="600">· ${h(r[10])}</tspan>`:""}</text>`;
+ });
+ s.innerHTML=g;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+}
+</script>
+</body>
+</html>
